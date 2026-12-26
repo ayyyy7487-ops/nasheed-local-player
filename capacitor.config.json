@@ -1,0 +1,8 @@
+{
+  "appId": "com.nasheed.localplayer",
+  "appName": "صوتياتي",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  }
+}

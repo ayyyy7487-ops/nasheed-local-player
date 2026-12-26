@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <title>صوتياتي - مشغل الأناشيد والصوتيات المحلي</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- الشريط العلوي -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-icon">🎵</span>
+        <div>
+          <h1>صوتياتي</h1>
+          <span class="privacy-badge">🔒 تخزين محلي 100% على جهازك</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <label class="btn btn-outline btn-sm" for="localFileInput" title="استيراد ملفات صوتية من الجهاز">
+          📁 استيراد ملف
+        </label>
+        <input type="file" id="localFileInput" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac" multiple hidden />
+      </div>
+    </header>
+
+    <!-- شريط التبويبات -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="library" role="tab">📚 المكتبة</button>
+      <button class="tab-btn" data-tab="search" role="tab">🔍 بحث وتحميل</button>
+      <button class="tab-btn" data-tab="playlists" role="tab">🎶 القوائم</button>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="main-content">
+      <!-- تبويب المكتبة المحلية -->
+      <section id="tab-library" class="tab-panel active">
+        <div class="toolbar">
+          <input type="search" id="librarySearch" class="input" placeholder="ابحث في مكتبتك المحلية..." />
+          <select id="librarySort" class="select">
+            <option value="newest">الأحدث</option>
+            <option value="title">الاسم (أ-ي)</option>
+            <option value="favorites">المفضلة أولاً</option>
+          </select>
+        </div>
+
+        <div class="filter-chips">
+          <button class="chip active" data-filter="all">الكل</button>
+          <button class="chip" data-filter="favorites">❤️ المفضلة</button>
+        </div>
+
+        <div id="libraryList" class="track-list"></div>
+      </section>
+
+      <!-- تبويب البحث والتحميل المباشر -->
+      <section id="tab-search" class="tab-panel">
+        <div class="card">
+          <h2>🔎 البحث والتحميل المباشر داخل التطبيق</h2>
+          <p class="hint">ابحث باسم النشيد أو المقطع الصوتي لتحميله وحفظه محلياً بخطوة واحدة، أو الصق رابطاً مباشراً.</p>
+          <div class="search-row">
+            <input type="text" id="onlineQueryInput" class="input" placeholder="اكتب اسم النشيد أو الصق رابطاً..." />
+            <button id="onlineSearchBtn" class="btn btn-primary">بحث / استخراج</button>
+          </div>
+          <div id="smartStatusBox" class="status-box hidden"></div>
+        </div>
+
+        <div id="onlineResults" class="track-list"></div>
+      </section>
+
+      <!-- تبويب قوائم التشغيل -->
+      <section id="tab-playlists" class="tab-panel">
+        <div class="card">
+          <h2>🎶 قوائم التشغيل المحلية</h2>
+          <div class="search-row">
+            <input type="text" id="newPlaylistName" class="input" placeholder="اسم القائمة الجديدة..." />
+            <button id="createPlaylistBtn" class="btn btn-primary">إنشاء</button>
+          </div>
+        </div>
+        <div id="playlistsContainer" class="playlist-list"></div>
+      </section>
+    </main>
+
+    <!-- المشغل المصغر السفلي -->
+    <footer id="miniPlayer" class="mini-player hidden">
+      <div class="mini-info" id="openFullPlayerBtn">
+        <img id="miniCover" class="mini-cover" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231e293b'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-size='28'%3E🎵%3C/text%3E%3C/svg%3E" alt="غلاف" />
+        <div class="mini-text">
+          <div id="miniTitle" class="mini-title">لا يوجد مقطع</div>
+          <div id="miniArtist" class="mini-artist">اختر مقطعاً للتشغيل</div>
+        </div>
+      </div>
+      <div class="mini-controls">
+        <button id="miniPrevBtn" class="icon-btn" title="السابق">⏮️</button>
+        <button id="miniPlayBtn" class="icon-btn play-btn" title="تشغيل/إيقاف">▶️</button>
+        <button id="miniNextBtn" class="icon-btn" title="التالي">⏭️</button>
+      </div>
+      <div class="mini-progress-track">
+        <div id="miniProgressFill" class="mini-progress-fill"></div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- نافذة المشغل الكامل -->
+  <div id="fullPlayerModal" class="modal hidden">
+    <div class="modal-content full-player">
+      <div class="modal-header">
+        <button id="closeFullPlayerBtn" class="icon-btn">⬇️ إغلاق</button>
+        <span>المشغل الكامل</span>
+        <button id="editCurrentMetaBtn" class="icon-btn" title="تعديل البيانات">✏️ تعديل</button>
+      </div>
+
+      <div class="full-cover-wrap">
+        <img id="fullCover" class="full-cover" src="" alt="صورة الغلاف" />
+      </div>
+
+      <div class="full-meta">
+        <h2 id="fullTitle">عنوان المقطع</h2>
+        <p id="fullArtist">المنشد / المصدر</p>
+      </div>
+
+      <!-- شريط التقدم -->
+      <div class="seek-wrap">
+        <span id="currentTimeLabel">0:00</span>
+        <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1" />
+        <span id="durationLabel">0:00</span>
+      </div>
+
+      <!-- أزرار التحكم الرئيسية -->
+      <div class="player-controls">
+        <button id="shuffleBtn" class="icon-btn" title="عشوائي">🔀</button>
+        <button id="prevBtn" class="icon-btn lg">⏮️</button>
+        <button id="playPauseBtn" class="icon-btn xl play-btn">▶️</button>
+        <button id="nextBtn" class="icon-btn lg">⏭️</button>
+        <button id="repeatBtn" class="icon-btn" title="تكرار">🔁</button>
+      </div>
+
+      <!-- التحكم بالصوت والسرعة -->
+      <div class="extra-controls">
+        <div class="volume-wrap">
+          <span>🔊</span>
+          <input type="range" id="volumeBar" min="0" max="1" step="0.05" value="1" />
+        </div>
+        <select id="speedSelect" class="select select-sm">
+          <option value="0.75">0.75x</option>
+          <option value="1" selected>1.0x</option>
+          <option value="1.25">1.25x</option>
+          <option value="1.5">1.5x</option>
+        </select>
+        <button id="fullFavBtn" class="icon-btn" title="المفضلة">🤍</button>
+      </div>
+
+      <!-- الكلمات (LRC / TXT) -->
+      <div class="lyrics-box">
+        <h3>📝 الكلمات</h3>
+        <div id="lyricsContent" class="lyrics-content">لا توجد كلمات محفوظة لهذا المقطع.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل البيانات المحلية -->
+  <div id="editMetaModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>✏️ تعديل بيانات المقطع محلياً</h3>
+        <button id="closeEditMetaBtn" class="icon-btn">✖️</button>
+      </div>
+      <div class="form-group">
+        <label>العنوان</label>
+        <input type="text" id="editTitleInput" class="input" />
+      </div>
+      <div class="form-group">
+        <label>المنشد / الفنان</label>
+        <input type="text" id="editArtistInput" class="input" />
+      </div>
+      <div class="form-group">
+        <label>صورة الغلاف (محلية)</label>
+        <input type="file" id="editCoverInput" accept="image/*" class="input" />
+      </div>
+      <div class="form-group">
+        <label>الكلمات (يدعم LRC أو TXT)</label>
+        <input type="file" id="editLyricsFileInput" accept=".lrc,.txt,text/plain" class="input" />
+        <textarea id="editLyricsText" rows="5" class="input" placeholder="الصق الكلمات هنا أو اختر ملف .lrc / .txt..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button id="saveMetaBtn" class="btn btn-primary">💾 حفظ محلياً</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="audioPlayer" preload="metadata"></audio>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
